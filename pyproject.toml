@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "serialbench"
+version = "1.0.0"
+description = "SerialBench - 串口调试工作台"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6>=6.6",
+    "pyserial>=3.5",
+    "PyYAML>=6.0",
+    "typer>=0.9",
+    "rich>=13.0",
+]
+
+[project.scripts]
+serialbench = "serialbench.cli.main:app"
+serialbench-gui = "serialbench.ui.app:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

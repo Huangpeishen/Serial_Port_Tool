@@ -1,0 +1,899 @@
+commands:
+- group: 海尔9603
+  name: ATTESTATION_ID检测
+  payload_type: hex
+  payload: 55 9B 17 00 00 00 00 00 00 00 62 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 ?? ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,Key状态检测,950G1
+  checksum: null
+- group: 海尔9603
+  name: CI key
+  payload_type: hex
+  payload: 55 9B 08 00 00 00 00 00 00 00 00 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 ?? ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,Key状态检测,603C1
+  checksum: null
+- group: 海尔9603
+  name: CI卡是否接入
+  payload_type: hex
+  payload: 55 D8 01 0B 00 00 00 00 00 00 1D FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 01 ?? 00 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: DGPK2-PFID检测
+  payload_type: hex
+  payload: 55 9B 16 00 00 00 00 00 00 00 4F FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 ?? ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,Key状态检测,950G1
+  checksum: null
+- group: 海尔9603
+  name: ECP key
+  payload_type: hex
+  payload: 55 9B 09 00 00 00 00 00 00 00 00 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 ?? ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,Key状态检测,603C1
+  checksum: null
+- group: 海尔9603
+  name: HDCP_PROTECT检测
+  payload_type: hex
+  payload: 55 9B 15 00 00 00 00 00 00 00 50 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 ?? ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,Key状态检测,950G1
+  checksum: null
+- group: 海尔9603
+  name: USB端口检测（USB个数查询）
+  payload_type: hex
+  payload: 55 22 01 01 00 00 00 00 00 00 DC FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 ?? ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: WIFI关闭
+  payload_type: hex
+  payload: 55 D7 07 03 00 00 00 00 00 00 25 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: WIFI开启
+  payload_type: hex
+  payload: 55 D7 07 02 00 00 00 00 00 00 26 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: WIFI检测
+  payload_type: hex
+  payload: 55 D8 01 07 00 00 00 00 00 00 20 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 06 ?? ?? ?? ?? ?? ?? 00 ?? FE
+  timeout_ms: 3000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: hash key
+  payload_type: hex
+  payload: 55 9B 00 00 00 00 00 00 00 00 00 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 ?? ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,Key状态检测,603C1
+  checksum: null
+- group: 海尔9603
+  name: hdcp1.4（HDCP14检测）
+  payload_type: hex
+  payload: 55 9B 01 00 00 00 00 00 00 00 00 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 ?? ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,Key状态检测,通用
+  checksum: null
+- group: 海尔9603
+  name: hdcp2.2
+  payload_type: hex
+  payload: 55 9B 02 00 00 00 00 00 00 00 00 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 ?? ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,Key状态检测,603C1
+  checksum: null
+- group: 海尔9603
+  name: keymaster / ATTESTATION检测
+  payload_type: hex
+  payload: 55 9B 03 00 00 00 00 00 00 00 62 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 ?? ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,Key状态检测,通用
+  checksum: null
+- group: 海尔9603
+  name: keypad解锁（结束测试）
+  payload_type: hex
+  payload: 55 CB 01 00 00 00 00 00 00 00 34 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: keypad锁定（开始测试）
+  payload_type: hex
+  payload: 55 CB 01 01 00 00 00 00 00 00 33 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: netflix（NETFLIX检测）
+  payload_type: hex
+  payload: 55 9B 04 00 00 00 00 00 00 00 00 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 ?? ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,Key状态检测,通用
+  checksum: null
+- group: 海尔9603
+  name: playready25 / PLAYREADY_PRI检测
+  payload_type: hex
+  payload: 55 9B 05 00 00 00 00 00 00 00 60 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 ?? ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,Key状态检测,通用
+  checksum: null
+- group: 海尔9603
+  name: playready30 / PLAYREADY_PUB检测
+  payload_type: hex
+  payload: 55 9B 06 00 00 00 00 00 00 00 5F FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 ?? ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,Key状态检测,通用
+  checksum: null
+- group: 海尔9603
+  name: widevine
+  payload_type: hex
+  payload: 55 9B 07 00 00 00 00 00 00 00 00 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 ?? ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,Key状态检测,603C1
+  checksum: null
+- group: 海尔9603
+  name: 上电模式（开机）
+  payload_type: hex
+  payload: 55 64 01 01 00 00 00 00 00 00 9A FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,SKIP
+  checksum: null
+- group: 海尔9603
+  name: 上电模式（待机）
+  payload_type: hex
+  payload: 55 64 01 00 00 00 00 00 00 00 9B FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,SKIP
+  checksum: null
+- group: 海尔9603
+  name: 光纤切PCM（写）
+  payload_type: hex
+  payload: 55 74 01 00 00 00 00 00 00 00 52 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,TBD
+  checksum: null
+- group: 海尔9603
+  name: 光纤切PCM（读）
+  payload_type: hex
+  payload: 55 74 02 00 00 00 00 00 00 00 51 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 01 ?? 00 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,TBD
+  checksum: null
+- group: 海尔9603
+  name: 判断ATV状态
+  payload_type: hex
+  payload: 55 2F 00 00 00 00 00 00 00 00 D1 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 01 ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,SKIP
+  checksum: null
+- group: 海尔9603
+  name: 判断AV状态
+  payload_type: hex
+  payload: 55 2F 00 00 00 00 00 00 00 00 D1 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 03 ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 判断DTV-T状态
+  payload_type: hex
+  payload: 55 2F 00 00 00 00 00 00 00 00 D1 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 02 ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,TBD
+  checksum: null
+- group: 海尔9603
+  name: 判断DVB-S状态
+  payload_type: hex
+  payload: 55 2F 00 00 00 00 00 00 00 00 D1 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 0B ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,TBD
+  checksum: null
+- group: 海尔9603
+  name: 判断HDMI1状态
+  payload_type: hex
+  payload: 55 2F 00 00 00 00 00 00 00 00 D1 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 07 ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 判断HDMI2状态
+  payload_type: hex
+  payload: 55 2F 00 00 00 00 00 00 00 00 D1 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 08 ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,TBD
+  checksum: null
+- group: 海尔9603
+  name: 判断HDMI3状态
+  payload_type: hex
+  payload: 55 2F 00 00 00 00 00 00 00 00 D1 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 02 09 ?? 00 00 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 待机功能
+  payload_type: hex
+  payload: 55 1D 01 03 00 00 00 00 00 00 E0 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 打开工厂模式
+  payload_type: text
+  payload: am start -n com.haier.hkcfac/.MainActivity
+  encoding: utf-8
+  line_ending: cr
+  expect: null
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: ''
+  checksum: null
+- group: 海尔9603
+  name: 整机出厂复位
+  payload_type: hex
+  payload: 55 26 00 00 00 00 00 00 00 00 DA FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: destructive
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 有线网口检测（读IP）
+  payload_type: hex
+  payload: 55 D8 01 02 00 00 00 00 00 00 25 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 04 ?? ?? ?? ?? 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 检测keypad按键
+  payload_type: hex
+  payload: 55 DB 00 00 00 00 00 00 00 00 25 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 07 ?? ?? ?? ?? ?? ?? ?? ?? FE
+  timeout_ms: 5000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 获取软件版本
+  payload_type: hex
+  payload: 55 29 00 00 00 00 00 00 00 00 D7 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 07 ?? ?? ?? ?? ?? ?? ?? ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 设置音量（30）
+  payload_type: hex
+  payload: 55 1D 01 27 00 00 00 00 00 00 BB FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 设置音量（80）
+  payload_type: hex
+  payload: 55 49 02 00 50 00 00 00 00 00 65 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 读取MAC
+  payload_type: hex
+  payload: 55 97 07 00 00 00 00 00 00 00 62 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 ?? ** FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 读取SN
+  payload_type: hex
+  payload: 55 9F 00 00 00 00 00 00 00 00 00 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 ?? ** FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 读取屏参ID
+  payload_type: hex
+  payload: 55 72 00 00 00 00 00 00 00 00 8E FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 ?? ** FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 读无线IP
+  payload_type: hex
+  payload: 55 D8 01 03 00 00 00 00 00 00 24 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 04 ?? ?? ?? ?? 00 00 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试
+  checksum: null
+- group: 海尔9603
+  name: 读无线MAC
+  payload_type: hex
+  payload: 55 D8 01 00 00 00 00 00 00 00 27 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 06 ?? ?? ?? ?? ?? ?? 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试
+  checksum: null
+- group: 海尔9603
+  name: 读有线网口MAC
+  payload_type: hex
+  payload: 55 D7 07 01 00 00 00 00 00 00 27 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 06 ?? ?? ?? ?? ?? ?? 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试
+  checksum: null
+- group: 海尔9603
+  name: 读蓝牙MAC
+  payload_type: hex
+  payload: 55 D8 01 08 00 00 00 00 00 00 1F FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 06 ?? ?? ?? ?? ?? ?? 00 ?? FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试
+  checksum: null
+- group: 海尔9603
+  name: 进入老化模式
+  payload_type: hex
+  payload: 55 24 01 01 00 00 00 00 00 00 DB FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 连接WiFi
+  payload_type: hex
+  payload: 55 D9 07 00 00 00 00 00 00 00 20 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B2 01 01 00 00 00 00 00 00 ?? FE
+  timeout_ms: 10000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试
+  checksum: null
+- group: 海尔9603
+  name: 退出老化
+  payload_type: hex
+  payload: 55 24 01 00 00 00 00 00 00 00 DB FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 通道切换（ATV）
+  payload_type: hex
+  payload: 55 2E 01 01 00 00 00 00 00 00 D0 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,SKIP
+  checksum: null
+- group: 海尔9603
+  name: 通道切换（AV）
+  payload_type: hex
+  payload: 55 2E 01 03 00 00 00 00 00 00 CE FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 通道切换（DTV / DVB-T）
+  payload_type: hex
+  payload: 55 2E 01 02 00 00 00 00 00 00 CF FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,TBD
+  checksum: null
+- group: 海尔9603
+  name: 通道切换（DVBS / DVB-S）
+  payload_type: hex
+  payload: 55 2E 01 0B 00 00 00 00 00 00 C6 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B4 00 00 00 00 00 00 00 00 4C FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,TBD
+  checksum: null
+- group: 海尔9603
+  name: 通道切换（HDMI1）
+  payload_type: hex
+  payload: 55 2E 01 07 00 00 00 00 00 00 CA FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 通道切换（HDMI2）
+  payload_type: hex
+  payload: 55 2E 01 08 00 00 00 00 00 00 C9 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 通道切换（HDMI3）
+  payload_type: hex
+  payload: 55 2E 01 09 00 00 00 00 00 00 C8 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 通道切换（HDMI4）
+  payload_type: hex
+  payload: 55 2E 01 0A 00 00 00 00 00 00 C7 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试
+  checksum: null
+- group: 海尔9603
+  name: 遥控0键检测
+  payload_type: hex
+  payload: 55 91 00 00 00 00 00 00 00 00 6F FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 91 07 00 00 00 00 00 00 00 68 FE
+  timeout_ms: 12000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: read
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 重启
+  payload_type: hex
+  payload: 55 82 00 00 00 00 00 00 00 00 7E FE
+  encoding: utf-8
+  line_ending: none
+  expect: null
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null
+- group: 海尔9603
+  name: 预置频点
+  payload_type: hex
+  payload: 55 8E 01 11 00 00 00 00 00 00 60 FE
+  encoding: utf-8
+  line_ending: none
+  expect:
+    hex: 55 B0 00 00 00 00 00 00 00 00 50 FE
+  timeout_ms: 1000
+  retries: 0
+  retry_delay_ms: 100
+  drain_before_send: false
+  risk_level: write
+  tags: 海尔9603,板卡测试,PASS
+  checksum: null

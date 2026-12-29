@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+  <title id="title">SerialBench 自动化运行与失败定位 UI</title>
+  <desc id="desc">深色主题的自动化测试运行页，展示步骤状态、失败断言、原始字节、捕获变量和报告附件。</desc>
+  <defs>
+    <style>
+      .bg{fill:#12181B}.panel{fill:#1A2327}.muted{fill:#202C31}.line{stroke:#35464E;stroke-width:1}
+      .soft{fill:#173D46}.badSoft{fill:#382326}.accent{fill:#54C1D1}
+      .t{fill:#E3ECEF;font:13px 'Segoe UI','Microsoft YaHei',sans-serif}
+      .s{fill:#9CB0B8;font:12px 'Segoe UI','Microsoft YaHei',sans-serif}
+      .xs{fill:#9CB0B8;font:11px 'Segoe UI','Microsoft YaHei',sans-serif}
+      .h{fill:#E3ECEF;font:600 20px 'Segoe UI','Microsoft YaHei',sans-serif}
+      .sh{fill:#E3ECEF;font:600 14px 'Segoe UI','Microsoft YaHei',sans-serif}
+      .m{fill:#E3ECEF;font:12.5px Consolas,'Courier New',monospace}
+      .ms{fill:#9CB0B8;font:11.5px Consolas,'Courier New',monospace}
+      .a{fill:#54C1D1}.rx{fill:#54C9B4}.tx{fill:#B5A0EB}.ok{fill:#72C589}.warn{fill:#E3B35C}.bad{fill:#F08578}
+      .btn{fill:#202C31;stroke:#35464E}.primary{fill:#54C1D1}.primaryText{fill:#07171B;font:600 13px 'Segoe UI','Microsoft YaHei',sans-serif}
+    </style>
+  </defs>
+  <rect width="1440" height="900" class="bg"/>
+
+  <!-- Navigation -->
+  <rect width="56" height="900" fill="#171F22"/>
+  <line x1="56" y1="0" x2="56" y2="900" class="line"/>
+  <rect x="13" y="13" width="30" height="30" rx="5" class="soft"/>
+  <path d="M20 25h16M23 21l-3 4 3 4M36 31H20M33 27l3 4-3 4" fill="none" stroke="#54C1D1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 78h16v14H20zM24 78v14M32 78v14" fill="none" stroke="#9CB0B8" stroke-width="1.5"/>
+  <text x="28" y="112" text-anchor="middle" class="xs">工作台</text>
+  <rect x="7" y="132" width="42" height="44" rx="4" class="soft"/><rect x="7" y="132" width="3" height="44" class="accent"/>
+  <path d="M20 147h16M20 153h16M20 159h10M24 142v22" fill="none" stroke="#54C1D1" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="28" y="193" text-anchor="middle" class="xs a">自动化</text>
+  <circle cx="28" cy="231" r="10" fill="none" stroke="#9CB0B8" stroke-width="1.5"/>
+  <path d="M28 225v7l5 3" fill="none" stroke="#9CB0B8" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="28" y="255" text-anchor="middle" class="xs">历史</text>
+  <path d="M18 304h20M20 299l4 5-4 5M32 299l4 5-4 5" fill="none" stroke="#9CB0B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="28" y="326" text-anchor="middle" class="xs">诊断</text>
+  <circle cx="28" cy="838" r="9" fill="none" stroke="#9CB0B8" stroke-width="1.5"/>
+  <path d="M28 825v6M28 845v6M15 838h6M35 838h6M19 829l4 4M33 843l4 4M37 829l-4 4M23 843l-4 4" stroke="#9CB0B8" stroke-width="1.3"/>
+  <text x="28" y="861" text-anchor="middle" class="xs">设置</text>
+
+  <!-- Header -->
+  <rect x="56" width="1384" height="52" class="panel"/>
+  <line x1="56" y1="52" x2="1440" y2="52" class="line"/>
+  <text x="76" y="33" class="sh">SerialBench</text><text x="188" y="33" class="s">自动化</text>
+  <rect x="1130" y="11" width="134" height="30" rx="4" class="btn"/>
+  <text x="1197" y="31" text-anchor="middle" class="t">编辑套件</text>
+  <rect x="1276" y="11" width="144" height="30" rx="4" class="primary"/>
+  <text x="1348" y="31" text-anchor="middle" class="primaryText">再次运行</text>
+
+  <!-- Run summary -->
+  <rect x="56" y="52" width="1384" height="92" class="muted"/>
+  <text x="82" y="83" class="h">温控板回归</text>
+  <text x="82" y="111" class="s">第 18 次运行 · 2026-12-10 10:21:03 · 耗时 2.43 s</text>
+  <rect x="366" y="72" width="86" height="30" rx="4" class="badSoft"/>
+  <path d="M382 80l10 10M392 80l-10 10" stroke="#F08578" stroke-width="1.7"/>
+  <text x="402" y="93" class="t bad">失败</text>
+  <text x="486" y="92" class="t">4 个步骤</text>
+  <text x="580" y="92" class="ok">2 通过</text>
+  <text x="656" y="92" class="bad">1 失败</text>
+  <text x="738" y="92" class="s">1 跳过</text>
+  <rect x="1048" y="73" width="156" height="30" rx="4" class="btn"/>
+  <text x="1126" y="93" text-anchor="middle" class="t">查看报告</text>
+  <rect x="1216" y="73" width="198" height="30" rx="4" class="btn"/>
+  <text x="1315" y="93" text-anchor="middle" class="t">打开运行目录</text>
+  <text x="1048" y="120" class="xs">runs/2026-12-10T10-21-03_温控板回归/</text>
+
+  <!-- Steps panel -->
+  <rect x="56" y="144" width="384" height="728" class="panel"/>
+  <line x1="440" y1="144" x2="440" y2="872" class="line"/>
+  <text x="82" y="176" class="sh">步骤</text>
+  <rect x="302" y="158" width="112" height="28" rx="4" class="btn"/>
+  <text x="358" y="177" text-anchor="middle" class="s">仅看失败</text>
+
+  <rect x="72" y="202" width="352" height="68" rx="4" class="panel"/>
+  <circle cx="94" cy="225" r="9" fill="#234330"/>
+  <path d="M90 225l3 3 6-7" fill="none" stroke="#72C589" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="116" y="229" class="t">00 等待就绪</text>
+  <text x="400" y="228" text-anchor="end" class="ms">42 ms</text>
+  <text x="116" y="252" class="s">setup · AT → OK</text>
+
+  <rect x="72" y="278" width="352" height="68" rx="4" class="panel"/>
+  <circle cx="94" cy="301" r="9" fill="#234330"/>
+  <path d="M90 301l3 3 6-7" fill="none" stroke="#72C589" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="116" y="305" class="t">01 设置目标温度</text>
+  <text x="400" y="304" text-anchor="end" class="ms">51 ms</text>
+  <text x="116" y="328" class="s">SET_TEMP 25 → OK</text>
+
+  <rect x="72" y="354" width="352" height="92" rx="4" class="badSoft"/>
+  <rect x="72" y="354" width="3" height="92" class="bad"/>
+  <circle cx="94" cy="377" r="9" fill="#542A29"/>
+  <path d="M90 373l8 8M98 373l-8 8" stroke="#F08578" stroke-width="1.6"/>
+  <text x="116" y="381" class="t">02 读取温度</text>
+  <text x="400" y="380" text-anchor="end" class="ms">31 ms</text>
+  <text x="116" y="405" class="s">断言失败：温差超出容差</text>
+  <text x="116" y="429" class="xs bad">abs(temp - 25) ≤ 0.5</text>
+
+  <rect x="72" y="454" width="352" height="68" rx="4" class="panel"/>
+  <circle cx="94" cy="477" r="9" fill="#234330"/>
+  <path d="M90 477l3 3 6-7" fill="none" stroke="#72C589" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="116" y="481" class="t">03 复位与清理</text>
+  <text x="400" y="480" text-anchor="end" class="ms">210 ms</text>
+  <text x="116" y="504" class="s">teardown · 已执行</text>
+
+  <line x1="72" y1="550" x2="424" y2="550" class="line"/>
+  <text x="82" y="580" class="s">端口映射</text>
+  <text x="82" y="612" class="t">dut</text>
+  <text x="400" y="612" text-anchor="end" class="m">COM5</text>
+  <text x="82" y="638" class="xs">CH340 · 1A86:7523 · T-001</text>
+  <text x="82" y="682" class="s">运行选项</text>
+  <text x="82" y="710" class="xs">失败即停止主步骤，teardown 始终执行</text>
+  <text x="82" y="734" class="xs">drain_before_send = true</text>
+  <text x="82" y="758" class="xs">套件超时 = 10 分钟</text>
+  <rect x="82" y="812" width="332" height="36" rx="4" class="btn"/>
+  <text x="248" y="835" text-anchor="middle" class="t">下载 JUnit / JSON / HTML</text>
+
+  <!-- Failure detail -->
+  <rect x="440" y="144" width="656" height="728" class="panel"/>
+  <text x="466" y="178" class="sh">02 读取温度</text>
+  <rect x="924" y="158" width="146" height="30" rx="4" class="badSoft"/>
+  <text x="997" y="178" text-anchor="middle" class="t bad">断言失败 · 31 ms</text>
+  <text x="466" y="206" class="s">dut · COM5 · 115200 8N1 · 第 1 次尝试</text>
+
+  <text x="466" y="244" class="s">收发事件</text>
+  <rect x="464" y="258" width="608" height="142" rx="4" class="muted"/>
+  <text x="482" y="286" class="ms">10:21:03.220</text><text x="610" y="286" class="m tx">↑ TX</text><text x="690" y="286" class="m">GET_TEMP</text>
+  <text x="1038" y="286" text-anchor="end" class="ms">10 B</text>
+  <line x1="482" y1="304" x2="1054" y2="304" stroke="#35464E"/>
+  <text x="482" y="332" class="ms">10:21:03.231</text><text x="610" y="332" class="m rx">↓ RX</text><text x="690" y="332" class="m">TEMP=26.2C</text>
+  <text x="1038" y="332" text-anchor="end" class="ms">14 B</text>
+  <text x="482" y="374" class="ms">54 45 4D 50 3D 32 36 2E 32 43 0D 0A</text>
+
+  <text x="466" y="434" class="s">响应匹配</text>
+  <rect x="464" y="448" width="608" height="72" rx="4" class="soft"/>
+  <circle cx="486" cy="473" r="8" fill="#234330"/>
+  <path d="M482 473l3 3 6-7" fill="none" stroke="#72C589" stroke-width="1.5"/>
+  <text x="504" y="477" class="m">^TEMP=(-?\d+\.\d+)C$</text>
+  <text x="1050" y="477" text-anchor="end" class="xs ok">已命中</text>
+  <text x="486" y="503" class="s">捕获变量 temp = 26.2</text>
+
+  <text x="466" y="556" class="s">断言</text>
+  <rect x="464" y="570" width="608" height="112" rx="4" class="badSoft"/>
+  <path d="M484 590l12 12M496 590l-12 12" stroke="#F08578" stroke-width="1.7"/>
+  <text x="512" y="599" class="m">abs(float(temp) - 25) &lt;= 0.5</text>
+  <text x="486" y="632" class="t bad">实际差值 1.2，大于允许容差 0.5</text>
+  <text x="486" y="658" class="s">检查目标温度是否已写入，或确认套件容差是否符合当前固件。</text>
+
+  <text x="466" y="720" class="s">双泳道时间线</text>
+  <line x1="540" y1="752" x2="1010" y2="752" stroke="#6950A1" stroke-width="2"/>
+  <line x1="540" y1="792" x2="1010" y2="792" stroke="#087A6D" stroke-width="2"/>
+  <text x="482" y="756" class="xs tx">TX</text><text x="482" y="796" class="xs rx">RX</text>
+  <circle cx="690" cy="752" r="5" class="tx"/><circle cx="732" cy="792" r="5" class="rx"/>
+  <path d="M690 738v-12M732 778v-12M690 726h42" stroke="#9CB0B8"/>
+  <text x="711" y="720" text-anchor="middle" class="xs">11 ms</text>
+  <rect x="464" y="820" width="184" height="34" rx="4" class="btn"/>
+  <text x="556" y="842" text-anchor="middle" class="t">查看原始字节</text>
+  <rect x="660" y="820" width="196" height="34" rx="4" class="btn"/>
+  <text x="758" y="842" text-anchor="middle" class="t">打开该端口终端</text>
+  <rect x="868" y="820" width="204" height="34" rx="4" class="primary"/>
+  <text x="970" y="842" text-anchor="middle" class="primaryText">修复后重新运行</text>
+
+  <!-- Run information -->
+  <rect x="1096" y="144" width="344" height="728" class="panel"/>
+  <line x1="1096" y1="144" x2="1096" y2="872" class="line"/>
+  <text x="1120" y="178" class="sh">运行信息</text>
+  <text x="1120" y="214" class="s">运行 ID</text>
+  <text x="1120" y="240" class="ms">run_20261210_102103_ab12</text>
+  <text x="1120" y="278" class="s">开始时间</text>
+  <text x="1408" y="278" text-anchor="end" class="m">10:21:03.114</text>
+  <text x="1120" y="306" class="s">结束时间</text>
+  <text x="1408" y="306" text-anchor="end" class="m">10:21:05.545</text>
+  <text x="1120" y="334" class="s">退出码</text>
+  <text x="1408" y="334" text-anchor="end" class="m bad">1 · 测试失败</text>
+  <line x1="1120" y1="358" x2="1416" y2="358" class="line"/>
+  <text x="1120" y="390" class="s">失败附件</text>
+  <rect x="1120" y="406" width="296" height="58" rx="4" class="muted"/>
+  <path d="M1136 421h12v18h-12zM1138 425h8M1138 430h8M1138 435h5" fill="none" stroke="#9CB0B8" stroke-width="1.2"/>
+  <text x="1158" y="429" class="t">step-003-context.txt</text>
+  <text x="1158" y="450" class="xs">4.8 KB · 期望与实际</text>
+  <rect x="1120" y="474" width="296" height="58" rx="4" class="muted"/>
+  <path d="M1136 489h12v18h-12zM1138 493h8M1138 498h8M1138 503h5" fill="none" stroke="#9CB0B8" stroke-width="1.2"/>
+  <text x="1158" y="497" class="t">step-003-received.sblog</text>
+  <text x="1158" y="518" class="xs">18.2 KB · 原始捕获</text>
+  <rect x="1120" y="542" width="296" height="58" rx="4" class="muted"/>
+  <path d="M1136 557h12v18h-12zM1138 561h8M1138 566h8M1138 571h5" fill="none" stroke="#9CB0B8" stroke-width="1.2"/>
+  <text x="1158" y="565" class="t">suite.resolved.yaml</text>
+  <text x="1158" y="586" class="xs">2.1 KB · 已脱敏</text>
+  <line x1="1120" y1="626" x2="1416" y2="626" class="line"/>
+  <text x="1120" y="658" class="s">环境</text>
+  <text x="1120" y="686" class="xs">SerialBench 1.0.0</text>
+  <text x="1120" y="710" class="xs">Windows 11 · Python 3.12</text>
+  <text x="1120" y="734" class="xs">CH340 · 115200 8N1 · UTF-8</text>
+  <rect x="1120" y="812" width="296" height="36" rx="4" class="btn"/>
+  <text x="1268" y="835" text-anchor="middle" class="t">导出诊断包</text>
+
+  <!-- Status -->
+  <rect x="56" y="872" width="1384" height="28" class="muted"/>
+  <line x1="56" y1="872" x2="1440" y2="872" class="line"/>
+  <text x="82" y="890" class="xs">主步骤在失败处停止，teardown 已执行</text>
+  <text x="1416" y="890" text-anchor="end" class="xs ok">报告与附件已保存</text>
+</svg>

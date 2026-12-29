@@ -10,6 +10,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
 from serialbench.core import haier9603 as hc
+from serialbench.core import key_projects as kp
 from serialbench.core.command import CommandSpec
 from serialbench.core.payload import format_hex
 from serialbench.infra.config import Config
@@ -513,6 +514,178 @@ def test_key_file_dialog_generates_sequence_and_exports_yaml(qapp, tmp_path):
         assert not dlg.export_btn.isEnabled()
     finally:
         dlg.close()
+
+
+def test_key_file_dialog_projects_and_compact_hint(qapp, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    class DemoProject(kp.KeyProject):
+        id = "demo"
+        label = "示例项目"
+        description = "示例 Key 项目"
+        help_text = "示例项目说明：按自定义规则生成一帧指令。"
+        group = "示例项目"
+        generator = "key_file"
+        directory_tooltip = "选择示例目录"
+        directory_dialog_title = "选择示例目录"
+
+        def key_types(self):
+            return (
+                kp.KeyTypeSpec(
+                    "TOKEN",
+                    "令牌",
+                    options=(
+                        kp.KeyOptionSpec(
+                            "token_value",
+                            "令牌值",
+                            default="AB",
+                            placeholder="HEX",
+                        ),
+                    ),
+                ),
+            )
+
+        def load_source(self, path, kind_key):
+            return kp.LoadedKeySource(path.read_bytes(), {"path": str(path)})
+
+        def generate(self, source, kind_key, options):
+            token = options.get("token_value", "")
+            frame = bytes.fromhex("AA BB") + source.content
+            gf = SimpleNamespace(
+                seq=1,
+                stage="内容",
+                name="示例项目 令牌 内容 0",
+                frame=frame,
+                line=0,
+                expect=None,
+                note="",
+                cmd=0xAA,
+                sub=0x01,
+            )
+            spec = CommandSpec(
+                name=gf.name,
+                group=self.group,
+                payload_type="hex",
+                payload=frame.hex(" ").upper(),
+                line_ending="none",
+                protocol={
+                    "project_id": self.id,
+                    "protocol": self.id,
+                    "generator": self.generator,
+                    "key_type": kind_key,
+                    "key_label": "令牌",
+                    "source_name": "",
+                    "stage": "内容",
+                    "stage_order": 4,
+                    "stage_index": 0,
+                },
+            )
+            return kp.KeyGeneration(
+                project_id=self.id,
+                kind_key=kind_key,
+                kind_label="令牌",
+                frames=[gf],
+                summary=f"示例项目 · 令牌值 {token} · 共 1 帧",
+                command_specs=[spec],
+            )
+
+        def check_frame(self, frame):
+            return kp.KeyFrameCheck(frame[:2] == b"\xAA\xBB", "示例校验")
+
+        def expect_label(self, expect):
+            return "—"
+
+    kp.register_key_project(DemoProject())
+    db = Database(tmp_path / "projects.db")
+    dlg = KeyFileDialog(db=db)
+    dlg.show()
+    qapp.processEvents()
+    try:
+        labels = [dlg.project_combo.itemText(i) for i in range(dlg.project_combo.count())]
+        assert "海尔9603" in labels
+        assert dlg.project_combo.currentData() == "haier9603"
+        assert dlg.kind_combo.findData("MAC") >= 0
+        # 顶部只保留简短提示，详细规则进入协议说明
+        assert len(dlg.hint.text()) < 80
+        assert "name信息" not in dlg.hint.text()
+        assert "55 9A 12" not in dlg.hint.text()
+
+        calls = []
+        monkeypatch.setattr(
+            QMessageBox,
+            "information",
+            staticmethod(lambda *args, **kwargs: calls.append(args)),
+        )
+        dlg.help_btn.click()
+        assert len(calls) == 1
+        assert "海尔9603" in calls[0][1]
+        assert "生成顺序" in calls[0][2]
+
+        # 先生成一批 9603 指令
+        mac_file = tmp_path / "mac.txt"
+        mac_file.write_bytes(b"A8:21:3A:00:53:C3\r\n")
+        dlg.kind_combo.setCurrentIndex(dlg.kind_combo.findData("MAC"))
+        dlg.set_file(str(mac_file))
+        qapp.processEvents()
+        mac_frames = len(dlg.sequence.frames)
+        deadline = time.monotonic() + 3
+        while len(db.list_commands()) != mac_frames and time.monotonic() < deadline:
+            QTest.qWait(50)
+        rows_9603 = db.list_commands()
+        assert len(rows_9603) == mac_frames
+        assert all(r["protocol"]["project_id"] == "haier9603" for r in rows_9603)
+        assert all(r["protocol"]["generator"] == "key_file" for r in rows_9603)
+        assert {r["protocol"]["stage_order"] for r in rows_9603} >= {1, 2, 3, 4, 5, 6, 7}
+        assert any(r["protocol"]["stage"] == "name信息" and r["protocol"]["stage_index"] == -1 for r in rows_9603)
+
+        # 切换到另一个项目：Key 类型与选项由 Provider 驱动
+        dlg.project_combo.setCurrentIndex(dlg.project_combo.findData("demo"))
+        qapp.processEvents()
+        assert dlg.kind_combo.count() == 1
+        assert dlg.kind_combo.currentData() == "TOKEN"
+        assert "token_value" in dlg._option_edits
+
+        demo_file = tmp_path / "demo.bin"
+        demo_file.write_bytes(b"\x01\x02")
+        dlg.set_file(str(demo_file))
+        qapp.processEvents()
+        assert dlg.generation is not None
+        assert dlg.generation.project_id == "demo"
+        assert "示例项目" in dlg.summary.text()
+        assert dlg.table.rowCount() == 1
+        assert dlg.table.item(0, 4).text() == "AA BB 01 02"
+        assert dlg.table.item(0, 5).text() == "✓ OK"
+        assert dlg.table.item(0, 6).text() == "—"
+
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline:
+            demo_rows = [r for r in db.list_commands() if r["group"] == "示例项目"]
+            if len(demo_rows) == 1:
+                break
+            QTest.qWait(50)
+        demo_rows = [r for r in db.list_commands() if r["group"] == "示例项目"]
+        assert len(demo_rows) == 1
+        assert demo_rows[0]["protocol"]["project_id"] == "demo"
+        assert demo_rows[0]["protocol"]["stage_order"] == 4
+        assert demo_rows[0]["protocol"]["stage_index"] == 0
+
+        # 通用选项变化会重新生成并覆盖同一项目批次
+        dlg._option_edits["token_value"].setText("CD")
+        QTest.qWait(350)
+        qapp.processEvents()
+        assert "CD" in dlg.generation.summary
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline:
+            demo_rows = [r for r in db.list_commands() if r["group"] == "示例项目"]
+            if demo_rows and demo_rows[0]["protocol"]["project_id"] == "demo":
+                break
+            QTest.qWait(50)
+        # 9603 批次不受其他项目保存影响
+        assert len([r for r in db.list_commands() if r["group"] == "海尔9603"]) == mac_frames
+    finally:
+        dlg.close()
+        db.close()
+        kp.unregister_key_project("demo")
 
 
 def test_workbench_yaml_export_import_keeps_protocol(qapp, tmp_path, monkeypatch):

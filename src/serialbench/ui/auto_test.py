@@ -486,17 +486,24 @@ class AutoTestPage(QWidget):
         self._rebuild_table()
 
     @staticmethod
-    def _key_batch_id(cmd: CommandSpec) -> tuple[str, str] | None:
+    def _key_batch_id(cmd: CommandSpec) -> tuple[str, str, str] | None:
         proto = cmd.protocol or {}
         if proto.get("generator") != "key_file":
             return None
         key_type = str(proto.get("key_type") or proto.get("key_label") or "").strip()
         if not key_type:
             return None
-        return cmd.group, key_type
+        project = str(proto.get("project_id") or proto.get("protocol") or "").strip()
+        return cmd.group, project, key_type
 
     @staticmethod
     def _key_stage_order(cmd: CommandSpec) -> tuple[int, int]:
+        proto = cmd.protocol or {}
+        if "stage_order" in proto:
+            try:
+                return int(proto.get("stage_order", 99)), int(proto.get("stage_index", -1))
+            except (TypeError, ValueError):
+                pass
         parsed = KEY_STAGE_RE.match(str(cmd.name).strip())
         if not parsed:
             return 99, -1

@@ -176,6 +176,65 @@ def test_database_replace_generated_commands_by_key_type(tmp_path):
         db.close()
 
 
+def test_database_replace_generated_commands_project_scope(tmp_path):
+    db = Database(tmp_path / "project_scope.db")
+
+    def spec(name: str, protocol: dict) -> CommandSpec:
+        return CommandSpec(
+            name=name,
+            group="海尔9603",
+            payload_type="hex",
+            payload="55 00 00 00 00 00 00 00 00 00 AB FE",
+            protocol=protocol,
+        )
+
+    try:
+        legacy_proto = {
+            "protocol": "haier9603",
+            "generator": "key_file",
+            "key_type": "HDCP22",
+            "key_label": "HDCP2.2",
+            "source_name": "old",
+        }
+        res = db.replace_generated_commands(
+            "海尔9603", "key_file", "HDCP22", [spec("A", legacy_proto), spec("B", legacy_proto)]
+        )
+        assert (res.created, res.updated, res.removed) == (2, 0, 0)
+
+        other_proto = {
+            "project_id": "other",
+            "protocol": "other",
+            "generator": "key_file",
+            "key_type": "HDCP22",
+            "key_label": "Other",
+            "source_name": "other",
+        }
+        res_other = db.replace_generated_commands(
+            "海尔9603", "key_file", "HDCP22", [spec("其他项目帧", other_proto)], project_id="other"
+        )
+        assert (res_other.created, res_other.updated, res_other.removed) == (1, 0, 0)
+
+        # 指定 haier9603 只替换 9603 批次（含无 project_id 的旧数据），不影响其他项目
+        new_proto = dict(legacy_proto)
+        new_proto.update({"project_id": "haier9603", "source_name": "new"})
+        res_new = db.replace_generated_commands(
+            "海尔9603", "key_file", "HDCP22", [spec("A", new_proto)], project_id="haier9603"
+        )
+        assert res_new.removed == 2
+        assert res_new.created == 1
+        rows = {r["name"]: r for r in db.list_commands()}
+        assert set(rows) == {"A", "其他项目帧"}
+        assert rows["A"]["protocol"]["source_name"] == "new"
+        assert rows["A"]["protocol"]["project_id"] == "haier9603"
+        assert rows["其他项目帧"]["protocol"]["project_id"] == "other"
+
+        res_clear = db.replace_generated_commands("海尔9603", "key_file", "HDCP22", [], project_id="other")
+        assert res_clear.removed == 1
+        assert {r["name"] for r in db.list_commands()} == {"A"}
+    finally:
+        db.close()
+
+
 def test_database_commands_and_profiles(tmp_path):
     db = Database(tmp_path / "test.db")
     try:

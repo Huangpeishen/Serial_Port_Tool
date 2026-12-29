@@ -332,8 +332,12 @@ class Database:
         generator: str,
         key_type: str,
         commands: list[CommandSpec],
+        project_id: str | None = None,
     ) -> BatchReplaceResult:
-        """按 Key 类型整批替换生成指令：删除同批旧指令，再同名覆盖/新增，单事务提交。"""
+        """按 Key 类型整批替换生成指令：删除同批旧指令，再同名覆盖/新增，单事务提交。
+
+        project_id 可选：传入时只清理同项目批次；旧数据没有 project_id 时按 protocol 字段兼容识别。
+        """
         now = _now()
         result = BatchReplaceResult()
         with self._lock:
@@ -350,8 +354,15 @@ class Database:
                         proto = json.loads(r["protocol_json"])
                     except (TypeError, ValueError):
                         continue
-                    if isinstance(proto, dict) and proto.get("generator") == generator and proto.get("key_type") == key_type:
-                        old_ids.append(r["id"])
+                    if not isinstance(proto, dict):
+                        continue
+                    if proto.get("generator") != generator or proto.get("key_type") != key_type:
+                        continue
+                    if project_id is not None:
+                        row_project = proto.get("project_id") or proto.get("protocol")
+                        if row_project != project_id:
+                            continue
+                    old_ids.append(r["id"])
                 for oid in old_ids:
                     self._conn.execute("DELETE FROM command WHERE id=?", (oid,))
                 result.removed = len(old_ids)

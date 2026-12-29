@@ -434,6 +434,36 @@ def test_auto_test_orders_key_commands_by_protocol_stage(qapp, tmp_path):
         _cleanup(win, [(term, session)])
 
 
+def test_auto_test_key_order_prefers_protocol_metadata():
+    from serialbench.ui.auto_test import AutoTestPage
+
+    cmd = CommandSpec(
+        name="自定义阶段帧",
+        group="自定义项目",
+        protocol={
+            "generator": "key_file",
+            "project_id": "demo",
+            "key_type": "TOKEN",
+            "stage_order": 4,
+            "stage_index": 2,
+        },
+    )
+    assert AutoTestPage._key_stage_order(cmd) == (4, 2)
+    assert AutoTestPage._key_batch_id(cmd) == ("自定义项目", "demo", "TOKEN")
+
+    legacy = CommandSpec(
+        name="HDCP2.2 MD5校验烧录",
+        group="海尔9603",
+        protocol={
+            "generator": "key_file",
+            "protocol": "haier9603",
+            "key_type": "HDCP22",
+        },
+    )
+    assert AutoTestPage._key_stage_order(legacy) == (7, -1)
+    assert AutoTestPage._key_batch_id(legacy) == ("海尔9603", "haier9603", "HDCP22")
+
+
 def test_auto_test_target_close_stops_worker(qapp, tmp_path):
     win, context, db = _make_window(qapp, tmp_path)
     term, session = _add_terminal(win, context, qapp)

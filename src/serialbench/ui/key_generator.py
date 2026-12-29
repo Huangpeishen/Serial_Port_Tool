@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""海尔 9603 Key 文件生成指令对话框（仅生成列表，不自动发送）。"""
+"""Key 文件生成指令对话框（项目化框架，生成列表不自动发送）。"""
 
 from pathlib import Path
 
@@ -15,13 +15,22 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QLabel,
     QLineEdit,
+    QMessageBox,
     QPushButton,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
+    QWidget,
 )
 
-from ..core import haier9603 as hc
+from ..core.key_projects import (
+    KeyGeneration,
+    KeyProject,
+    KeyTypeSpec,
+    default_key_project,
+    get_key_project,
+    list_key_projects,
+)
 from . import theme
 from .widgets import Banner, toast
 
@@ -29,13 +38,16 @@ from .widgets import Banner, toast
 class KeyFileDialog(QDialog):
     commands_saved = Signal(int, int, int)
 
-    def __init__(self, parent=None, db=None) -> None:
+    def __init__(self, parent=None, db=None, project_id: str | None = None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("9603 Key 文件生成指令")
+        self.setWindowTitle("Key 文件生成指令 - SerialBench 串口调试工作台")
         self.resize(1000, 700)
         self.db = db
-        self.sequence: hc.KeySequence | None = None
+        self.sequence = None
+        self.generation: KeyGeneration | None = None
         self._file_path = ""
+        self._option_edits: dict[str, QLineEdit] = {}
+        self._option_labels: dict[str, QLabel] = {}
         self._save_timer = QTimer(self)
         self._save_timer.setSingleShot(True)
         self._save_timer.setInterval(250)
@@ -45,35 +57,46 @@ class KeyFileDialog(QDialog):
         self._options_timer.setInterval(200)
         self._options_timer.timeout.connect(self._generate)
         self._build()
+        if project_id:
+            idx = self.project_combo.findData(project_id)
+            if idx >= 0:
+                self.project_combo.setCurrentIndex(idx)
 
     def _build(self) -> None:
-        t = theme.current()
         lay = QVBoxLayout(self)
         lay.setContentsMargins(16, 14, 16, 14)
         lay.setSpacing(10)
-        title = QLabel("海尔 9603 Key 文件 → 烧录指令列表")
+
+        head = QHBoxLayout()
+        head.setSpacing(8)
+        title = QLabel("Key 文件 → 烧录指令列表")
         title.setObjectName("PageTitle")
-        lay.addWidget(title)
-        hint = QLabel(
-            "MAC/HDCP/CI 生成顺序：name信息 → name传输 → 内容信息 → 内容 → MD5信息 → MD5 → MD5校验烧录；"
-            "Netflix 无 name 帧，顺序为内容信息 → 内容 → MD5信息 → MD5 → MD5校验烧录。"
-            "12 字节短帧：55 CMD SUB line value1..value6 CS FE · 每数据位 0~255 · 6 字节/行 · line 从 0 开始 · "
-            "MD5 使用 16 字节原始值 · 余数 0 表示整除 · Netflix 始终按原文原始字节（含末尾换行，不做 ASCII HEX 转换）发送，"
-            "支持单文件 idfile 或 9603lite 目录 ESNID+KpeKph（ESNID 后加单个换行 LF，再原样拼接 KpeKph，KpeKph 字节不修改）；"
-            "Netflix 内容使用长帧 55 9A 12 line len data CS FE；"
-            "HDCP/CI（55 98）内容数据使用长帧 55 98 03 line len data CS FE"
-            "（单帧 ≤255 字节），name/MD5/校验烧录仍为 12 字节短帧，校验均为累加取补 · 其他 Key 类型自动识别："
-            "全部为可打印 ASCII/空白则按 HEX 文本转换，非 ASCII 按原始字节发送；ASCII 非 HEX 会报错 · 仅生成并入库指令，不自动发送"
-        )
-        hint.setObjectName("Tiny")
-        hint.setWordWrap(True)
-        lay.addWidget(hint)
+        head.addWidget(title)
+        head.addStretch(1)
+        self.help_btn = QPushButton("协议说明")
+        self.help_btn.setProperty("kind", "ghost")
+        self.help_btn.setToolTip("查看当前项目的 Key 生成规则")
+        self.help_btn.clicked.connect(self._show_help)
+        head.addWidget(self.help_btn)
+        lay.addLayout(head)
+
+        self.hint = QLabel("按所选项目协议生成 Key 烧录指令；生成后自动保存到指令库，不自动发送。")
+        self.hint.setObjectName("Tiny")
+        self.hint.setWordWrap(True)
+        lay.addWidget(self.hint)
 
         row1 = QHBoxLayout()
+        row1.setSpacing(6)
+        row1.addWidget(QLabel("项目"))
+        self.project_combo = QComboBox()
+        self.project_combo.setMinimumWidth(120)
+        for project in list_key_projects():
+            self.project_combo.addItem(project.label, project.id)
+        row1.addWidget(self.project_combo)
+        row1.addSpacing(8)
         row1.addWidget(QLabel("Key 类型"))
         self.kind_combo = QComboBox()
-        for kind in hc.KEY_KINDS:
-            self.kind_combo.addItem(kind.label, kind.key)
+        self.kind_combo.setMinimumWidth(110)
         row1.addWidget(self.kind_combo)
         row1.addSpacing(12)
         row1.addWidget(QLabel("Key 文件"))
@@ -87,26 +110,26 @@ class KeyFileDialog(QDialog):
         row1.addWidget(self.pick_btn)
         self.pick_dir_btn = QPushButton("选择目录…")
         self.pick_dir_btn.setProperty("kind", "subtle")
-        self.pick_dir_btn.setToolTip("选择含 ESNID + KpeKph 的 9603lite Netflix Key 目录")
         self.pick_dir_btn.clicked.connect(self._pick_directory)
         row1.addWidget(self.pick_dir_btn)
         lay.addLayout(row1)
 
-        row2 = QHBoxLayout()
-        self.name_label = QLabel("名称（名称帧）")
-        row2.addWidget(self.name_label)
         self.name_edit = QLineEdit()
         self.name_edit.setPlaceholderText("默认取文件名")
-        row2.addWidget(self.name_edit, 1)
-        row2.addSpacing(12)
-        self.burn_label = QLabel("烧录类型 value1")
-        row2.addWidget(self.burn_label)
+        self.name_edit.textChanged.connect(self._on_options_changed)
         self.burn_edit = QLineEdit("00")
         self.burn_edit.setFixedWidth(64)
         self.burn_edit.setPlaceholderText("00~FF")
         self.burn_edit.setToolTip("单字节 HEX 值 00~FF（MAC 校验烧录帧 value1）")
-        row2.addWidget(self.burn_edit)
-        lay.addLayout(row2)
+        self.burn_edit.textChanged.connect(self._on_options_changed)
+        self.name_label = QLabel("名称（名称帧）")
+        self.burn_label = QLabel("烧录类型 value1")
+
+        self.options_container = QWidget()
+        self.options_layout = QHBoxLayout(self.options_container)
+        self.options_layout.setContentsMargins(0, 0, 0, 0)
+        self.options_layout.setSpacing(8)
+        lay.addWidget(self.options_container)
 
         self.summary = QLabel("请选择 Key 文件和 Key 类型")
         self.summary.setObjectName("Muted")
@@ -157,36 +180,134 @@ class KeyFileDialog(QDialog):
         footer.addWidget(close_btn)
         lay.addLayout(footer)
 
+        self._rebuild_for_project(initial=True)
+        self.project_combo.currentIndexChanged.connect(self._on_project_changed)
         self.kind_combo.currentIndexChanged.connect(self._on_kind_changed)
-        self.name_edit.textChanged.connect(self._on_options_changed)
-        self.burn_edit.textChanged.connect(self._on_options_changed)
-        self._update_option_visibility()
         self._set_actions_enabled(False)
 
-    def _set_actions_enabled(self, enabled: bool) -> None:
-        for btn in (self.copy_selected_btn, self.copy_all_btn, self.export_btn):
-            btn.setEnabled(enabled)
+    # -- 项目与选项 -------------------------------------------------------
+    def current_project(self) -> KeyProject:
+        project_id = self.project_combo.currentData()
+        if project_id:
+            try:
+                return get_key_project(str(project_id))
+            except ValueError:
+                pass
+        projects = list_key_projects()
+        return projects[0] if projects else default_key_project()
 
-    def current_kind(self) -> hc.KeyKind:
-        key = self.kind_combo.currentData() or hc.KEY_KINDS[0].key
-        return hc.KEY_KIND_BY_KEY[key]
+    def current_kind(self) -> KeyTypeSpec:
+        provider = self.current_project()
+        key = self.kind_combo.currentData() or provider.default_kind_key()
+        for spec in provider.key_types():
+            if spec.key == key:
+                return spec
+        specs = provider.key_types()
+        return specs[0] if specs else KeyTypeSpec("", "")
 
-    def _update_option_visibility(self) -> None:
-        kind = self.current_kind()
-        show_name = kind.has_name
-        self.name_label.setVisible(show_name)
-        self.name_edit.setVisible(show_name)
-        show_burn = kind.key == "MAC"
-        self.burn_label.setVisible(show_burn)
-        self.burn_edit.setVisible(show_burn)
+    def _rebuild_for_project(self, *, initial: bool = False) -> None:
+        provider = self.current_project()
+        self.setWindowTitle(f"{provider.label} Key 文件生成指令 - SerialBench 串口调试工作台")
+        self.kind_combo.blockSignals(True)
+        self.kind_combo.clear()
+        for spec in provider.key_types():
+            self.kind_combo.addItem(spec.label, spec.key)
+        default_key = provider.default_kind_key()
+        idx = self.kind_combo.findData(default_key)
+        if idx < 0 and self.kind_combo.count():
+            idx = 0
+        self.kind_combo.setCurrentIndex(idx)
+        self.kind_combo.blockSignals(False)
+        self.pick_dir_btn.setToolTip(provider.directory_tooltip)
+        self._rebuild_option_fields(reset_defaults=True)
+        if not initial:
+            self._generate()
+
+    def _rebuild_option_fields(self, *, reset_defaults: bool = False) -> None:
+        while self.options_layout.count():
+            item = self.options_layout.takeAt(0)
+            widget = item.widget()
+            if widget is None:
+                continue
+            if widget is self.name_edit or widget is self.burn_edit:
+                widget.hide()
+                widget.setParent(None)
+            else:
+                widget.hide()
+                widget.setParent(None)
+                widget.deleteLater()
+        self._option_edits = {}
+        self._option_labels = {}
+        spec = self.current_kind()
+        if not spec.options:
+            self.options_container.setVisible(False)
+            return
+        self.options_container.setVisible(True)
+        first = True
+        for opt in spec.options:
+            if not first:
+                self.options_layout.addSpacing(12)
+            first = False
+            label = QLabel(opt.label)
+            if opt.key == "name":
+                edit = self.name_edit
+                self.name_label = label
+                edit.blockSignals(True)
+                if opt.placeholder:
+                    edit.setPlaceholderText(opt.placeholder)
+                if opt.tooltip:
+                    edit.setToolTip(opt.tooltip)
+                edit.blockSignals(False)
+            elif opt.key == "burn_type":
+                edit = self.burn_edit
+                self.burn_label = label
+                edit.blockSignals(True)
+                if reset_defaults or not edit.text():
+                    edit.setText(opt.default)
+                if opt.placeholder:
+                    edit.setPlaceholderText(opt.placeholder)
+                if opt.tooltip:
+                    edit.setToolTip(opt.tooltip)
+                edit.blockSignals(False)
+            else:
+                edit = QLineEdit(opt.default)
+                if opt.placeholder:
+                    edit.setPlaceholderText(opt.placeholder)
+                if opt.tooltip:
+                    edit.setToolTip(opt.tooltip)
+                edit.textChanged.connect(self._on_options_changed)
+            if opt.width > 0:
+                edit.setFixedWidth(opt.width)
+            else:
+                edit.setMinimumWidth(0)
+                edit.setMaximumWidth(16777215)
+            self.options_layout.addWidget(label)
+            if opt.stretch:
+                self.options_layout.addWidget(edit, 1)
+            else:
+                self.options_layout.addWidget(edit)
+            edit.show()
+            self._option_edits[opt.key] = edit
+            self._option_labels[opt.key] = label
+
+    def _on_project_changed(self, *_args) -> None:
+        self._save_timer.stop()
+        self._options_timer.stop()
+        self._rebuild_for_project(initial=False)
 
     def _on_kind_changed(self, *_args) -> None:
-        self._update_option_visibility()
+        self._save_timer.stop()
+        self._options_timer.stop()
+        self._rebuild_option_fields(reset_defaults=False)
         self._generate()
 
     def _on_options_changed(self, *_args) -> None:
         if self._file_path:
             self._options_timer.start()
+
+    def _show_help(self) -> None:
+        provider = self.current_project()
+        QMessageBox.information(self, f"{provider.label} 协议说明", provider.help_text)
 
     def _pick_file(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, "选择 Key 文件", "", "所有文件 (*);;Key 文件 (*.bin *.key *.txt *.json)")
@@ -194,66 +315,16 @@ class KeyFileDialog(QDialog):
             self.set_file(path)
 
     def _pick_directory(self) -> None:
-        path = QFileDialog.getExistingDirectory(self, "选择 Key 目录（含 ESNID + KpeKph）")
+        provider = self.current_project()
+        path = QFileDialog.getExistingDirectory(self, provider.directory_dialog_title)
         if path:
             self.set_file(path)
 
-    @staticmethod
-    def _find_child(directory: Path, name: str) -> Path | None:
-        exact = directory / name
-        if exact.is_file():
-            return exact
-        target = name.casefold()
-        try:
-            for child in directory.iterdir():
-                if child.is_file() and child.name.casefold() == target:
-                    return child
-        except OSError:
-            return None
-        return None
-
-    def _load_netflix_source(self, path: Path) -> tuple[bytes, tuple[int, int] | None]:
-        """读取 Netflix 单文件 idfile 或 9603lite 双文件 ESNID+KpeKph（ESNID + LF + KpeKph）。"""
-        if path.is_dir():
-            esnid = self._find_child(path, "ESNID")
-            kpekph = self._find_child(path, "KpeKph")
-            if esnid is not None and kpekph is not None:
-                esnid_bytes = esnid.read_bytes()
-                kpekph_bytes = kpekph.read_bytes()
-                return hc.combine_netflix_key_content(esnid_bytes, kpekph_bytes), (len(esnid_bytes), len(kpekph_bytes))
-            idfile = self._find_child(path, "idfile")
-            if idfile is not None:
-                return idfile.read_bytes(), None
-            missing = []
-            if esnid is None:
-                missing.append("ESNID")
-            if kpekph is None:
-                missing.append("KpeKph")
-            raise ValueError(f"目录缺少 Netflix Key 文件：{'、'.join(missing)}（或 idfile）")
-        if path.name.casefold() in ("esnid", "kpekph"):
-            esnid = self._find_child(path.parent, "ESNID")
-            kpekph = self._find_child(path.parent, "KpeKph")
-            if esnid is None:
-                raise ValueError("同目录缺少 ESNID 文件")
-            if kpekph is None:
-                raise ValueError("同目录缺少 KpeKph 文件")
-            esnid_bytes = esnid.read_bytes()
-            kpekph_bytes = kpekph.read_bytes()
-            return hc.combine_netflix_key_content(esnid_bytes, kpekph_bytes), (len(esnid_bytes), len(kpekph_bytes))
-        return path.read_bytes(), None
-
+    # -- 文件与生成 -------------------------------------------------------
     def set_file(self, path: str) -> None:
         self._file_path = path
         p = Path(path)
         self.file_edit.setText(path)
-        is_pair_input = p.is_dir() or p.name.casefold() in ("esnid", "kpekph")
-        if is_pair_input:
-            idx = self.kind_combo.findData("NETFLIX")
-            if idx >= 0 and self.kind_combo.currentData() != "NETFLIX":
-                self.kind_combo.blockSignals(True)
-                self.kind_combo.setCurrentIndex(idx)
-                self.kind_combo.blockSignals(False)
-                self._update_option_visibility()
         self.name_edit.blockSignals(True)
         self.name_edit.setText(p.name)
         self.name_edit.blockSignals(False)
@@ -264,6 +335,7 @@ class KeyFileDialog(QDialog):
         self._options_timer.stop()
         if not self._file_path:
             self.sequence = None
+            self.generation = None
             self._populate_table()
             self.summary.setText("请选择 Key 文件和 Key 类型")
             self.save_status.setText("")
@@ -271,21 +343,24 @@ class KeyFileDialog(QDialog):
             self._set_actions_enabled(False)
             return
         try:
+            provider = self.current_project()
             path = Path(self._file_path)
-            kind = self.current_kind()
-            is_pair_input = path.is_dir() or path.name.casefold() in ("esnid", "kpekph")
-            if is_pair_input and kind.family != "netflix":
-                raise ValueError("ESNID/KpeKph（或目录）是 Netflix 双文件 Key，请将 Key 类型切换为 Netflix")
-            pair_sizes: tuple[int, int] | None = None
-            if kind.family == "netflix":
-                content, pair_sizes = self._load_netflix_source(path)
-            else:
-                content = path.read_bytes()
-            burn_type = hc.parse_byte_text(self.burn_edit.text() or "00") if kind.key == "MAC" else None
-            name = self.name_edit.text().strip()
-            seq = hc.generate_key_sequence(content, kind.key, name, burn_type)
+            kind_key = self.kind_combo.currentData() or provider.default_kind_key()
+            detected = provider.detect_kind(path)
+            if detected and detected != kind_key:
+                idx = self.kind_combo.findData(detected)
+                if idx >= 0:
+                    self.kind_combo.blockSignals(True)
+                    self.kind_combo.setCurrentIndex(idx)
+                    self.kind_combo.blockSignals(False)
+                    self._rebuild_option_fields(reset_defaults=False)
+                    kind_key = detected
+            options = {key: edit.text() for key, edit in self._option_edits.items()}
+            source = provider.load_source(path, kind_key)
+            generation = provider.generate(source, kind_key, options)
         except Exception as exc:
             self.sequence = None
+            self.generation = None
             self._populate_table()
             self.error.set_text(str(exc))
             self.error.setVisible(True)
@@ -297,48 +372,38 @@ class KeyFileDialog(QDialog):
                 self.save_status.setText("")
             self._set_actions_enabled(False)
             return
-        self.sequence = seq
+        self.generation = generation
+        self.sequence = generation.sequence
         self.error.setVisible(False)
         self._populate_table()
-        if seq.kind.family == "netflix":
-            if pair_sizes is not None:
-                source_text = (
-                    f"ESNID {pair_sizes[0]} B + KpeKph {pair_sizes[1]} B → 原文 {len(seq.content)} B（长帧）"
-                )
-            else:
-                source_text = f"文件 {seq.raw_size} B → 原文 {len(seq.content)} B（长帧）"
-            self.summary.setText(
-                f"Key 类型：{seq.kind.label} · {source_text} · "
-                f"内容 {seq.content_segments} 段（长帧） · MD5(16B)：{seq.md5_hex} · 共生成 {len(seq.frames)} 帧"
-            )
-        else:
-            fmt_label = "ASCII HEX" if seq.content_format == "ascii_hex" else "二进制"
-            long_note = "（长帧）" if seq.kind.long_content else ""
-            self.summary.setText(
-                f"Key 类型：{seq.kind.label} · 文件 {seq.raw_size} B → 内容 {len(seq.content)} B（{fmt_label}） · "
-                f"内容 {seq.content_segments} 段{long_note} · MD5(16B)：{seq.md5_hex} · 共生成 {len(seq.frames)} 帧"
-            )
+        self.summary.setText(generation.summary)
         self._set_actions_enabled(True)
         if self.db is not None:
             self.save_status.setStyleSheet(f"color: {theme.current().hex('text.tertiary')};")
-            self.save_status.setText(f"正在自动保存 {len(seq.frames)} 条指令到指令库…")
+            self.save_status.setText(f"正在自动保存 {len(generation.frames)} 条指令到指令库…")
             self._save_timer.start()
         else:
             self.save_status.setText("")
 
+    def _set_actions_enabled(self, enabled: bool) -> None:
+        for btn in (self.copy_selected_btn, self.copy_all_btn, self.export_btn):
+            btn.setEnabled(enabled)
+
     def save_generated_commands(self):
         """将当前生成的指令按 Key 类型整批写入指令库（同名覆盖、旧行清理）。"""
         self._save_timer.stop()
-        if self.db is None or self.sequence is None:
+        if self.db is None or self.generation is None:
             return None
+        generation = self.generation
         try:
-            specs = self.sequence.to_command_specs()
-            meta = self.sequence.generation_protocol()
+            provider = get_key_project(generation.project_id)
+            specs = generation.command_specs
             result = self.db.replace_generated_commands(
-                group="海尔9603",
-                generator=meta["generator"],
-                key_type=meta["key_type"],
+                group=provider.group,
+                generator=provider.generator,
+                key_type=generation.kind_key,
                 commands=specs,
+                project_id=provider.id,
             )
         except Exception as exc:
             self.save_status.setStyleSheet(f"color: {theme.current().hex('danger')};")
@@ -374,6 +439,18 @@ class KeyFileDialog(QDialog):
             self.save_generated_commands()
         super().closeEvent(event)
 
+    # -- 表格与导出 -------------------------------------------------------
+    def _frames(self):
+        return self.generation.frames if self.generation is not None else []
+
+    def _generation_provider(self) -> KeyProject | None:
+        if self.generation is None:
+            return None
+        try:
+            return get_key_project(self.generation.project_id)
+        except ValueError:
+            return None
+
     def _populate_table(self) -> None:
         self.table.setUpdatesEnabled(False)
         try:
@@ -383,12 +460,14 @@ class KeyFileDialog(QDialog):
 
     def _populate_table_rows(self) -> None:
         self.table.setRowCount(0)
-        if self.sequence is None:
+        frames = self._frames()
+        if not frames:
             return
+        provider = self._generation_provider() or self.current_project()
         t = theme.current()
-        self.table.setRowCount(len(self.sequence.frames))
-        for r, gf in enumerate(self.sequence.frames):
-            check = hc.check_frame(gf.frame)
+        self.table.setRowCount(len(frames))
+        for r, gf in enumerate(frames):
+            check = provider.check_frame(gf.frame)
             values = [
                 str(gf.seq),
                 gf.stage,
@@ -396,7 +475,7 @@ class KeyFileDialog(QDialog):
                 "" if gf.line is None else str(gf.line),
                 gf.frame.hex(" ").upper(),
                 "✓ OK" if check.valid else "✗ 错误",
-                self._expect_text(gf),
+                self._expect_text(gf, provider),
             ]
             for c, value in enumerate(values):
                 item = QTableWidgetItem(value)
@@ -409,34 +488,25 @@ class KeyFileDialog(QDialog):
                         tip += "\n" + gf.note
                     item.setToolTip(tip)
                 if c == 2:
-                    item.setToolTip(f"55 {gf.cmd:02X} {gf.sub:02X}")
+                    cmd = getattr(gf, "cmd", None)
+                    sub = getattr(gf, "sub", None)
+                    if cmd is not None and sub is not None:
+                        item.setToolTip(f"55 {cmd:02X} {sub:02X}")
                 if c == 6 and gf.note:
                     item.setToolTip(gf.note)
                 self.table.setItem(r, c, item)
 
     @staticmethod
-    def _expect_text(gf: hc.GeneratedFrame) -> str:
-        if not gf.expect:
-            return "—"
-        pattern = str((gf.expect.get("hex") or {}).get("pattern", ""))
-        if pattern.upper() == hc.ACK_HEX:
-            return "ACK（55 B0…50 FE）"
-        if pattern.upper() in (hc.VERIFY_PATTERN.upper(), hc.VERIFY_TRUE_FRAME.hex(" ").upper()):
-            return "true / false"
-        if not pattern:
-            return "—"
-        return pattern if len(pattern) <= 26 else pattern[:23] + "…"
+    def _expect_text(gf, provider: KeyProject) -> str:
+        return provider.expect_label(getattr(gf, "expect", None))
 
     def all_hex_lines(self) -> list[str]:
-        if self.sequence is None:
-            return []
-        return [gf.frame.hex(" ").upper() for gf in self.sequence.frames]
+        return [gf.frame.hex(" ").upper() for gf in self._frames()]
 
     def selected_hex_lines(self) -> list[str]:
-        if self.sequence is None:
-            return []
+        frames = self._frames()
         rows = sorted({idx.row() for idx in self.table.selectionModel().selectedRows()})
-        return [self.sequence.frames[r].frame.hex(" ").upper() for r in rows if 0 <= r < len(self.sequence.frames)]
+        return [frames[r].frame.hex(" ").upper() for r in rows if 0 <= r < len(frames)]
 
     def _copy_lines(self, lines: list[str]) -> None:
         if not lines:
@@ -454,16 +524,16 @@ class KeyFileDialog(QDialog):
         self._copy_lines(self.all_hex_lines())
 
     def export_yaml(self, path: str | Path) -> int:
-        if self.sequence is None:
+        if self.generation is None:
             raise ValueError("尚未生成 Key 指令")
         import yaml
 
-        data = {"commands": self.sequence.to_yaml_commands()}
+        data = {"commands": [spec.to_dict() for spec in self.generation.command_specs]}
         Path(path).write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        return len(self.sequence.frames)
+        return len(self.generation.frames)
 
     def _export_yaml(self) -> None:
-        if self.sequence is None:
+        if self.generation is None:
             return
         path, _ = QFileDialog.getSaveFileName(self, "导出 Key 指令", "key_commands.yaml", "YAML (*.yaml)")
         if not path:

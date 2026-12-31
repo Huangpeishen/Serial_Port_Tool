@@ -353,6 +353,8 @@ def test_key_file_dialog_netflix_9603lite_pair_sources(qapp, tmp_path):
             seq = dlg.sequence
             assert seq is not None
             assert dlg.kind_combo.currentData() == "NETFLIX"
+            assert dlg.file_edit.text() == str(source)
+            assert dlg._file_path == str(source)
             assert seq.content == combined
             assert len(seq.frames) == 8
             assert seq.content_segments == 2
@@ -484,7 +486,21 @@ def test_key_file_dialog_generates_sequence_and_exports_yaml(qapp, tmp_path):
         dlg.table.selectRow(1)
         assert dlg.selected_hex_lines() == [dlg.sequence.frames[1].frame.hex(" ").upper()]
 
+        # 手动切换 Key 类型：清空旧文件与生成结果，等待重新选择文件
         dlg.kind_combo.setCurrentIndex(dlg.kind_combo.findData("NETFLIX"))
+        qapp.processEvents()
+        assert dlg.sequence is None
+        assert dlg.generation is None
+        assert dlg.file_edit.text() == ""
+        assert dlg._file_path == ""
+        assert dlg.name_edit.text() == ""
+        assert dlg.table.rowCount() == 0
+        assert not dlg.export_btn.isEnabled()
+        assert "请选择" in dlg.summary.text()
+        assert not dlg.name_edit.isVisible()
+
+        # 重新选择文件后按新类型生成
+        dlg.set_file(str(key_path))
         qapp.processEvents()
         assert dlg.sequence is not None
         assert dlg.table.rowCount() == 7
@@ -638,12 +654,17 @@ def test_key_file_dialog_projects_and_compact_hint(qapp, tmp_path, monkeypatch):
         assert {r["protocol"]["stage_order"] for r in rows_9603} >= {1, 2, 3, 4, 5, 6, 7}
         assert any(r["protocol"]["stage"] == "name信息" and r["protocol"]["stage_index"] == -1 for r in rows_9603)
 
-        # 切换到另一个项目：Key 类型与选项由 Provider 驱动
+        # 切换到另一个项目：清空旧项目文件与生成结果，Key 类型与选项由 Provider 驱动
         dlg.project_combo.setCurrentIndex(dlg.project_combo.findData("demo"))
         qapp.processEvents()
         assert dlg.kind_combo.count() == 1
         assert dlg.kind_combo.currentData() == "TOKEN"
         assert "token_value" in dlg._option_edits
+        assert dlg.generation is None
+        assert dlg.file_edit.text() == ""
+        assert dlg._file_path == ""
+        assert dlg.table.rowCount() == 0
+        assert not [r for r in db.list_commands() if r["group"] == "示例项目"]
 
         demo_file = tmp_path / "demo.bin"
         demo_file.write_bytes(b"\x01\x02")
@@ -686,6 +707,58 @@ def test_key_file_dialog_projects_and_compact_hint(qapp, tmp_path, monkeypatch):
         dlg.close()
         db.close()
         kp.unregister_key_project("demo")
+
+
+def test_key_file_dialog_switching_kind_clears_file_and_flushes_previous_batch(qapp, tmp_path):
+    db = Database(tmp_path / "switch.db")
+    dlg = KeyFileDialog(db=db)
+    dlg.show()
+    qapp.processEvents()
+    try:
+        mac_file = tmp_path / "mac.txt"
+        mac_file.write_bytes(b"A8:21:3A:00:53:C3\r\n")
+        dlg.kind_combo.setCurrentIndex(dlg.kind_combo.findData("MAC"))
+        dlg.set_file(str(mac_file))
+        qapp.processEvents()
+        assert dlg.generation is not None
+        mac_frames = len(dlg.generation.frames)
+
+        # 生成后立即切换类型（自动保存防抖未到）：旧 MAC 批次先落盘，再清空当前文件与结果
+        dlg.kind_combo.setCurrentIndex(dlg.kind_combo.findData("HDCP14"))
+        qapp.processEvents()
+        assert dlg.sequence is None
+        assert dlg.generation is None
+        assert dlg.file_edit.text() == ""
+        assert dlg._file_path == ""
+        assert dlg.name_edit.text() == ""
+        assert dlg.table.rowCount() == 0
+        assert not dlg.export_btn.isEnabled()
+        assert "请选择" in dlg.summary.text()
+        assert not dlg.error.isVisible()
+        mac_rows = [r for r in db.list_commands() if r["protocol"]["key_type"] == "MAC"]
+        assert len(mac_rows) == mac_frames
+
+        # 未重新选择文件前继续切换类型，仍保持空状态
+        dlg.kind_combo.setCurrentIndex(dlg.kind_combo.findData("NETFLIX"))
+        qapp.processEvents()
+        assert dlg.sequence is None
+        assert dlg.table.rowCount() == 0
+        assert not dlg.name_edit.isVisible()
+        assert "请选择" in dlg.summary.text()
+
+        # 重新选择对应类型文件后正常生成
+        dlg.kind_combo.setCurrentIndex(dlg.kind_combo.findData("HDCP14"))
+        hdcp_file = tmp_path / "hdcp.bin"
+        hdcp_file.write_bytes(BIN12)
+        dlg.set_file(str(hdcp_file))
+        qapp.processEvents()
+        assert dlg.sequence is not None
+        assert len(dlg.sequence.frames) == 10
+        assert dlg.table.rowCount() == 10
+        assert dlg.export_btn.isEnabled()
+    finally:
+        dlg.close()
+        db.close()
 
 
 def test_workbench_yaml_export_import_keeps_protocol(qapp, tmp_path, monkeypatch):

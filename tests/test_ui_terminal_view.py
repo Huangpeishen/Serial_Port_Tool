@@ -366,6 +366,35 @@ def test_terminal_feed_does_not_copy_scrollback_for_lengths(qapp, tmp_path, monk
         context.db.close()
 
 
+def test_terminal_view_scroll_region_fills_full_height(qapp, tmp_path):
+    term, session, context = _make_terminal(qapp, tmp_path, "fullheight")
+    try:
+        term.resize(1100, 960)
+        qapp.processEvents()
+        QTest.qWait(80)
+        qapp.processEvents()
+        tv = term.terminal_view
+        assert tv.emulator.rows > 24
+        assert term.display_stack.height() == tv.height()
+        assert tv.emulator._scroll_bottom == tv.emulator.rows - 1
+        data = b"\r\n".join(f"line{i}".encode() for i in range(200))
+        tv.feed(data)
+        qapp.processEvents()
+        assert tv.emulator.text_lines()[-1] == "line199"
+        assert tv.emulator.cursor[0] == tv.emulator.rows - 1
+
+        term._set_view(VIEW_TEXT)
+        qapp.processEvents()
+        term._set_view(VIEW_TERMINAL)
+        qapp.processEvents()
+        assert tv.emulator._scroll_bottom == tv.emulator.rows - 1
+        assert tv.emulator.text_lines()[-1] == "line199"
+    finally:
+        term.shutdown()
+        session.close(silent=True)
+        context.db.close()
+
+
 def test_terminal_view_disabled_during_auto_test(qapp, tmp_path):
     term, session, context = _make_terminal(qapp, tmp_path, "autorun")
     try:

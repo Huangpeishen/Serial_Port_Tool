@@ -212,32 +212,31 @@ class TerminalEmulator:
                 out.append([BLANK] * cols)
             return out
 
+        old_rows = self.rows
+
+        def adjust_region(top: int, bottom: int) -> tuple[int, int]:
+            # 默认全屏滚动区域随窗口行数一起扩展；自定义 DECSTBM 区域只做 clamp
+            if top == 0 and bottom >= old_rows - 1:
+                return 0, rows - 1
+            top = min(top, rows - 1)
+            bottom = min(max(bottom, top), rows - 1)
+            if bottom - top < 1:
+                return 0, rows - 1
+            return top, bottom
+
         self._grid = adjust(self._grid, rows)
-        if self._alt_active and self._main_state is not None:
+        if self._main_state is not None:
             main_grid, mr, mc, mwrap, mtop, mbot, msaved, mattr, mcharset = self._main_state
             main_grid = adjust(main_grid, rows)
             mr = min(mr, rows - 1)
             mc = min(mc, cols - 1)
-            mtop = min(mtop, rows - 1)
-            mbot = min(max(mbot, mtop), rows - 1)
-            self._main_state = (main_grid, mr, mc, mwrap, mtop, mbot, msaved, mattr, mcharset)
-        elif self._main_state is not None:
-            main_grid, mr, mc, mwrap, mtop, mbot, msaved, mattr, mcharset = self._main_state
-            main_grid = adjust(main_grid, rows)
-            mr = min(mr, rows - 1)
-            mc = min(mc, cols - 1)
-            mtop = min(mtop, rows - 1)
-            mbot = min(max(mbot, mtop), rows - 1)
+            mtop, mbot = adjust_region(mtop, mbot)
             self._main_state = (main_grid, mr, mc, mwrap, mtop, mbot, msaved, mattr, mcharset)
         self.cols = cols
         self.rows = rows
         self._row = min(self._row, rows - 1)
         self._col = min(self._col, cols - 1)
-        self._scroll_top = min(self._scroll_top, rows - 1)
-        self._scroll_bottom = min(max(self._scroll_bottom, self._scroll_top), rows - 1)
-        if self._scroll_bottom - self._scroll_top < 1:
-            self._scroll_top = 0
-            self._scroll_bottom = rows - 1
+        self._scroll_top, self._scroll_bottom = adjust_region(self._scroll_top, self._scroll_bottom)
         self._wrap_pending = False
         self._touch()
 

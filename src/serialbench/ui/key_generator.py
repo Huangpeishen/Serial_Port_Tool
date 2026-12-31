@@ -46,6 +46,7 @@ class KeyFileDialog(QDialog):
         self.sequence = None
         self.generation: KeyGeneration | None = None
         self._file_path = ""
+        self._syncing_kind = False
         self._option_edits: dict[str, QLineEdit] = {}
         self._option_labels: dict[str, QLabel] = {}
         self._save_timer = QTimer(self)
@@ -290,14 +291,30 @@ class KeyFileDialog(QDialog):
             self._option_edits[opt.key] = edit
             self._option_labels[opt.key] = label
 
+    def _flush_pending_save(self) -> None:
+        if self._save_timer.isActive():
+            self._save_timer.stop()
+            self.save_generated_commands()
+
+    def _clear_file_selection(self) -> None:
+        self._file_path = ""
+        self.file_edit.clear()
+        self.name_edit.blockSignals(True)
+        self.name_edit.clear()
+        self.name_edit.blockSignals(False)
+
     def _on_project_changed(self, *_args) -> None:
-        self._save_timer.stop()
         self._options_timer.stop()
+        self._flush_pending_save()
+        self._clear_file_selection()
         self._rebuild_for_project(initial=False)
 
     def _on_kind_changed(self, *_args) -> None:
-        self._save_timer.stop()
+        if self._syncing_kind:
+            return
         self._options_timer.stop()
+        self._flush_pending_save()
+        self._clear_file_selection()
         self._rebuild_option_fields(reset_defaults=False)
         self._generate()
 
@@ -339,7 +356,9 @@ class KeyFileDialog(QDialog):
             self._populate_table()
             self.summary.setText("请选择 Key 文件和 Key 类型")
             self.save_status.setText("")
+            self.save_status.setStyleSheet("")
             self.error.setVisible(False)
+            self.error.set_text("")
             self._set_actions_enabled(False)
             return
         try:
@@ -350,10 +369,14 @@ class KeyFileDialog(QDialog):
             if detected and detected != kind_key:
                 idx = self.kind_combo.findData(detected)
                 if idx >= 0:
-                    self.kind_combo.blockSignals(True)
-                    self.kind_combo.setCurrentIndex(idx)
-                    self.kind_combo.blockSignals(False)
-                    self._rebuild_option_fields(reset_defaults=False)
+                    self._syncing_kind = True
+                    try:
+                        self.kind_combo.blockSignals(True)
+                        self.kind_combo.setCurrentIndex(idx)
+                        self.kind_combo.blockSignals(False)
+                        self._rebuild_option_fields(reset_defaults=False)
+                    finally:
+                        self._syncing_kind = False
                     kind_key = detected
             options = {key: edit.text() for key, edit in self._option_edits.items()}
             source = provider.load_source(path, kind_key)

@@ -169,6 +169,44 @@ def test_resize_grow_shrink_and_wide_repair():
     assert len(emu.display_lines()) >= 6
 
 
+def test_resize_grow_expands_default_scroll_region():
+    emu = _emu(cols=20, rows=4, scrollback=20)
+    emu.resize(20, 8)
+    assert (emu._scroll_top, emu._scroll_bottom) == (0, 7)
+    emu.feed(b"\r\n".join(str(i).encode() for i in range(1, 11)))
+    assert emu.text_lines()[-1] == "10"
+    assert emu.cursor[0] == 7
+
+
+def test_resize_shrink_then_grow_keeps_full_scroll_region():
+    emu = _emu(cols=20, rows=8)
+    emu.resize(20, 3)
+    assert (emu._scroll_top, emu._scroll_bottom) == (0, 2)
+    emu.resize(20, 9)
+    assert (emu._scroll_top, emu._scroll_bottom) == (0, 8)
+
+
+def test_resize_preserves_custom_scroll_region():
+    emu = _emu(cols=8, rows=4, scrollback=20)
+    emu.feed(b"\x1b[1;3r")
+    assert (emu._scroll_top, emu._scroll_bottom) == (0, 2)
+    emu.resize(8, 8)
+    assert (emu._scroll_top, emu._scroll_bottom) == (0, 2)
+
+
+def test_alt_screen_resize_extending_saved_main_region():
+    emu = _emu(cols=12, rows=4, scrollback=20)
+    emu.feed(b"MAIN\x1b[?1049hALT")
+    assert emu.alt_active
+    emu.resize(12, 8)
+    assert (emu._scroll_top, emu._scroll_bottom) == (0, 7)
+    emu.feed(b"\x1b[?1049l")
+    assert not emu.alt_active
+    assert (emu._scroll_top, emu._scroll_bottom) == (0, 7)
+    emu.feed(b"\r\n".join(str(i).encode() for i in range(1, 11)))
+    assert emu.text_lines()[-1] == "10"
+
+
 def test_selection_text_and_char_width():
     emu = _emu(cols=10, rows=3)
     emu.feed(b"hello\r\nworld")

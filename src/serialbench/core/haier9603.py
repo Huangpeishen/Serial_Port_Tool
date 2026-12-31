@@ -20,7 +20,7 @@ VERIFY_TRUE_FRAME = bytes.fromhex("55 B2 01 01 00 00 00 00 00 00 4C FE")
 VERIFY_FALSE_FRAME = bytes.fromhex("55 B2 01 00 00 00 00 00 00 00 4D FE")
 
 ACK_HEX = "55 B0 00 00 00 00 00 00 00 00 50 FE"
-VERIFY_PATTERN = "55 B2 01 ?? 00 00 00 00 00 00 ?? FE"
+VERIFY_PATTERN = "55 B2 01 01 00 00 00 00 00 00 4C FE"
 
 
 def _hex_expect(pattern: str) -> dict:
